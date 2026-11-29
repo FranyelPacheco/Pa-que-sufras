@@ -30,8 +30,7 @@ export const getAssignableQuestions = (
   players: Player[],
   excludedIds: string[] = [],
 ): Question[] => {
-  // 1. Cargar preguntas personalizadas de MMKV
-  const customList = getCustomQuestions().map(
+  const customList = (level === 4 || getMixCustomQuestionsEnabled() ? getCustomQuestions() : []).map(
     (cq): Question => ({
       id: cq.id,
       text: cq.text,
@@ -40,22 +39,13 @@ export const getAssignableQuestions = (
     }),
   );
 
-  let pool: Question[] = [];
-
-  if (level === 4) {
-    // Si es nivel 4, el mazo principal son las personalizadas
-    pool = customList;
-  } else {
-    // Si es nivel 1, 2 o 3, cargar las oficiales
-    pool = QUESTIONS.filter((q) => q.level === level);
-    // Si el usuario activó mezclar preguntas personalizadas, agregarlas
-    if (getMixCustomQuestionsEnabled() && customList.length > 0) {
-      pool = [...pool, ...customList];
-    }
-  }
+  const pool = level === 4
+    ? customList
+    : [...QUESTIONS.filter((q) => q.level === level), ...customList];
+  const excluded = new Set(excludedIds);
 
   return pool.filter((question) => {
-    if (excludedIds.includes(question.id)) return false;
+    if (excluded.has(question.id)) return false;
     const eligiblePlayers = getPlayersForGenderTarget(players, question.genderTarget);
     return eligiblePlayers.length > 0;
   });

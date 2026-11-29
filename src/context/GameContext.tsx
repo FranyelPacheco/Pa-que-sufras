@@ -33,14 +33,11 @@ type GameContextValue = {
   isMixEnabled: boolean;
   addPlayer: (name: string, gender: 'H' | 'M') => string | null;
   removePlayer: (id: string) => void;
-  resetPlayers: () => void;
   startGame: (level: GameLevel) => void;
   quitGame: () => void;
   unlockLevel3: () => void;
   unlockLevel4: () => void;
-  isNameDuplicate: (name: string) => boolean;
   awardPoint: (playerId: string) => void;
-  resetScores: () => void;
   toggleMute: () => void;
   recordGameSession: (questionsAsked: number) => void;
   addCustomQuestion: (text: string, genderTarget: 'all' | 'H' | 'M') => void;
@@ -66,14 +63,6 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   const [scores, setScores] = useState<Record<string, number>>({});
   const [customQuestions, setCustomQuestions] = useState<CustomQuestionEntry[]>(() => getCustomQuestions());
   const [isMixEnabled, setIsMixEnabled] = useState<boolean>(() => getMixCustomQuestionsEnabled());
-
-  const isNameDuplicate = useCallback(
-    (name: string) => {
-      const trimmed = name.trim().toLowerCase();
-      return players.some((p) => p.name.toLowerCase() === trimmed);
-    },
-    [players],
-  );
 
   const addPlayer = useCallback(
     (name: string, gender: 'H' | 'M'): string | null => {
@@ -109,10 +98,6 @@ export const GameProvider = ({ children }: GameProviderProps) => {
 
   const removePlayer = useCallback((id: string) => {
     setPlayers((prev) => prev.filter((player) => player.id !== id));
-  }, []);
-
-  const resetPlayers = useCallback(() => {
-    setPlayers([]);
   }, []);
 
   const startGame = useCallback((level: GameLevel) => {
@@ -158,10 +143,6 @@ export const GameProvider = ({ children }: GameProviderProps) => {
     }));
   }, []);
 
-  const resetScores = useCallback(() => {
-    setScores({});
-  }, []);
-
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => !prev);
   }, []);
@@ -192,14 +173,11 @@ export const GameProvider = ({ children }: GameProviderProps) => {
       isMixEnabled,
       addPlayer,
       removePlayer,
-      resetPlayers,
       startGame,
       quitGame,
       unlockLevel3,
       unlockLevel4,
-      isNameDuplicate,
       awardPoint,
-      resetScores,
       toggleMute,
       recordGameSession,
       addCustomQuestion,
@@ -218,14 +196,11 @@ export const GameProvider = ({ children }: GameProviderProps) => {
       isMixEnabled,
       addPlayer,
       removePlayer,
-      resetPlayers,
       startGame,
       quitGame,
       unlockLevel3,
       unlockLevel4,
-      isNameDuplicate,
       awardPoint,
-      resetScores,
       toggleMute,
       recordGameSession,
       addCustomQuestion,
