@@ -173,11 +173,11 @@ const GameScreen = ({ onQuit }: GameScreenProps) => {
   const handleNextQuestion = useCallback(() => {
     setAnswerState('idle');
 
-    let pool = getAssignableQuestions(currentLevel, players, usedQuestionIds);
+    const fullLevelPool = getAssignableQuestions(currentLevel, players);
+    const used = new Set(usedQuestionIds);
+    let pool = fullLevelPool.filter((question) => !used.has(question.id));
 
     if (pool.length === 0) {
-      const fullLevelPool = getAssignableQuestions(currentLevel, players);
-
       if (fullLevelPool.length === 0) {
         setDeckResetNotice(
           currentLevel === 4
